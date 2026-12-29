@@ -11,25 +11,32 @@
 #poleChoices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #poleChoices button{min-width:0;text-align:left;padding:14px;display:flex;flex-direction:column}
 #poleChoices .on span:first-child:after{content:' ✓'}
-#poleChoices small,#polePanel>small{line-height:1.6;color:#596678}
+#poleChoices small,#poleDetails>small{line-height:1.6;color:#596678}
 .profile{width:100%;text-align:center}
 .profile svg{width:100%;max-width:365px;margin:10px 0}
 #poleControls{margin-top:16px;flex-wrap:wrap}
 #setupChoices{max-width:365px;min-width:min(100%,240px)}
 #testPoles{width:175px}
 @media(max-width:620px){#poleChoices{grid-template-columns:1fr}#poleControls>*{width:100%;max-width:none}#polePanel p{font-size:13px}}
+#poleDetails summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600;font-size:clamp(14px,4vw,18px);list-style:none;min-height:44px;margin:-10px 0}
+#poleDetails summary::-webkit-details-marker{display:none}
+#poleDetails summary::after{content:"";flex:none;width:8px;height:8px;border:solid var(--blue);border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:4px}
+#poleDetails[open] summary{margin-bottom:6px}
+#poleDetails[open] summary::after{transform:rotate(225deg)}
 </style>
 <header><div class=bar><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" fill="#2464ef" rx="10"/><path stroke="white" stroke-width="2.6" stroke-linecap="round" d="M7 16v4m5-9v14m6-19v24m6-18v12m5-9v6"/></svg><strong>pickuptest</strong><button class=push id=library>预设对比</button><button class=primary id=save>保存预设</button></div></header>
 <main><section><h2 id=title1>拾音器结构<button class=push id=inside>内部结构</button></h2><div id=scene><svg id=guitar viewBox="0 0 640 260"></svg><button id=zoom aria-label=放大></button></div><div id=types class=grid></div></section>
 <section><h2 id=title2>EQ 频响对比<small class=push>示意曲线 · dB / Hz</small></h2><div class=legend id=legend></div><svg id=chart viewBox="0 0 450 192"></svg><div id=stats></div></section>
 <section id=polePanel class=wide hidden>
-<h2>ST 磁柱高度 <small class=push>沿琴弦方向看 · 高度示意</small></h2>
+<details id=poleDetails>
+<summary>为什么ST有的磁柱是高低错落的？</summary>
+<small>沿琴弦方向看 · 高度示意</small>
 <p>20 世纪 50 年代的 Stratocaster 常配 7.25 英寸半径的指板，琴弦随指板排成弧形，中间几根弦离拾音器更远。当时常用缠弦 G，各弦的钢芯粗细和输出也不同。错落磁柱通过调整每根弦与磁柱的距离，让六根弦的音量更均衡。</p>
 <div id=poleChoices></div>
 <div class=row id=poleControls><div class=group id=setupChoices></div><button id=testPoles class=primary>试听 G 弦对比</button></div>
 <p id=setupNote aria-live=polite></p>
 <small>先听 Flat，再听 Staggered。合成单音仅示意相对音量，实际效果随弦高和弦径变化。磁柱选择随预设保存，三段混合录音和 EQ 不随柱高变化。</small>
-</section>
+</details></section>
 <section class=wide><h2 id=title3>拾音器参数<button class=push id=reset>恢复默认</button></h2><div class=settings><div><div class=row>磁场强度 <output class=push id=gauss></output></div><br><input aria-label=磁场强度 id=mag type=range min=100 max=1100 step=10><div class=marks id=marks></div><div class=row>绕线圈数 <small id=per></small><output class=push id=count></output></div><br><input aria-label=绕线圈数 type=range id=turns min=3000 max=13000 step=100><small id=capacityNote aria-live=polite></small><button id=highOutput hidden style="margin-top:8px;font-size:12px;color:var(--blue)">试用高输出示例 · A5 / AWG 44 / 约 16 kΩ</button></div><div id=fields></div></div><small>磁钢标记为示例位置，实际磁场随充磁与测量位置变化。电气数据与音色均为教学模拟。</small></section></main>
 <footer><div class=bar><div id=songs class=group></div><button class=primary id=play aria-label=播放></button><div class=track><canvas id=wave></canvas></div><small id=time>0:00 / 0:12</small><button class="icon on" id=loop aria-label=循环></button><select id=amp aria-label=音箱><option>DI 直出</option><option>Clean 清音</option><option>Crunch 过载</option><option>High Gain 高增益</option></select><span class=optional id=speaker></span><input id=volume aria-label=音量 type=range value=70></div></footer>
 <dialog id=modal></dialog><audio id=audio loop></audio>
@@ -237,6 +244,7 @@ $('testPoles').onclick=async()=>{
  label()
 }
 audio.addEventListener('play',stopPoleTest)
+$('poleDetails').ontoggle=()=>{if(!$('poleDetails').open)stopPoleTest()}
 
 function update(value){p=fit(value);ab=null;blind=false;side=0;render()}
 function render(){
