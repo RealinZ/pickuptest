@@ -48,13 +48,13 @@
 <header><div class=bar><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" fill="#2464ef" rx="10"/><path stroke="white" stroke-width="2.6" stroke-linecap="round" d="M7 16v4m5-9v14m6-19v24m6-18v12m5-9v6"/></svg><strong>pickuptest</strong><button class=push id=library>预设对比</button><button class=primary id=save>保存预设</button></div></header>
 <main><section><h2 id=title1>拾音器结构<button class=push id=inside>内部结构</button></h2><div id=scene><svg id=guitar viewBox="0 0 640 260"></svg><button id=zoom aria-label=放大></button></div><div id=types class=grid></div></section>
 <section><h2 id=title2>EQ 频响对比<small class=push>示意曲线 · dB / Hz</small></h2><div class=legend id=legend></div><svg id=chart viewBox="0 0 450 192"></svg><div id=stats></div>
-<details id=modelHelp hidden>
+<details id=modelHelp>
 <summary><span aria-hidden="true">?</span>为什么模拟值和实测值会有差异？</summary>
-<p><b>“标准双线圈”指哪一类？</b><br>图示采用传统 PAF 风格结构。两个线圈串联，一排固定钢柱、一排可调螺丝，底部共用一块条形磁钢。Gibson ’57 Classic 和 Seymour Duncan ’59 Model（SH-1）都属于这类结构。模型未按这两款产品的实测数据校准。</p>
-<p><b>双线圈阻值怎么算？</b><br>假设两组线圈圈数相同、串联。按 R = ρ × 总线长 ÷ 铜芯截面积估算。裸线径由 AWG 换算，绝缘层和绕法影响绕组厚度与平均每圈线长。假设骨架内周长 129 mm、绕线高度 6.35 mm，规则绕线填充系数 80%。铜电阻每升高 1 °C 约增加 0.393%（以 20 °C 为基准）。磁场不改变铜线电阻。</p>
+<p class=hbOnly><b>“标准双线圈”指哪一类？</b><br>图示采用传统 PAF 风格结构。两个线圈串联，一排固定钢柱、一排可调螺丝，底部共用一块条形磁钢。Gibson ’57 Classic 和 Seymour Duncan ’59 Model（SH-1）都属于这类结构。模型未按这两款产品的实测数据校准。</p>
+<p><b>阻值怎么算？</b><br>ST、Jazzmaster 和 P90 按单个线圈计算，双线圈按两个相同线圈串联计算。按 R = ρ × 总线长 ÷ 铜芯截面积估算。裸线径由 AWG 换算，绝缘层和绕法影响绕组厚度与平均每圈线长。<span id=geometry></span>铜电阻每升高 1 °C 约增加 0.393%（以 20 °C 为基准）。磁场不改变铜线电阻。</p>
 <p>反推只在当前线径、绕法和温度下寻找最接近的整数圈数。显示四位小数便于核对，不代表实测精度，也不能确定原厂圈数。</p>
-<p><b>为什么调不到 DiMarzio DP100 的实测值？</b><br>Super Distortion DP100 使用大尺寸陶瓷磁钢和双排可调内六角极柱。模型没有单独计算这些结构对磁路的影响，所以即使把电阻调到约 13.49 kΩ，电感也未必同时达到样品在 100 Hz 下测得的 6.48 H。</p>
-<p>双线圈按统一经验系数估算串联电感和电容，100 Hz 串联 Q 近似取 2πfL/R。试听 EQ 参考加 470 pF 后的 LC 谐振频率，滤波器 Q 单独设置。跨类型对比中，未按同一方法计算的项目显示为 —。</p>
+<p class=hbOnly><b>为什么调不到 DiMarzio DP100 的实测值？</b><br>Super Distortion DP100 使用大尺寸陶瓷磁钢和双排可调内六角极柱。模型没有单独计算这些结构对磁路的影响，所以即使把电阻调到约 13.49 kΩ，电感也未必同时达到样品在 100 Hz 下测得的 6.48 H。</p>
+<p>各结构分别用经验系数估算电感和电容，未经实物逐款校准，100 Hz 串联 Q 近似取 2πfL/R。试听 EQ 参考加 470 pF 后的 LC 谐振频率，滤波器 Q 单独设置。温度通过电阻影响 100 Hz Q 值，未模拟温度对音色的影响。</p>
 </details></section>
 <section id=polePanel class=wide hidden>
 <details id=poleDetails>
@@ -66,9 +66,9 @@
 <p id=setupNote aria-live=polite></p>
 <small>先听 Flat，再听 Staggered。合成单音仅示意相对音量，实际效果随弦高和弦径变化。磁柱选择随预设保存，三段混合录音和 EQ 不随柱高变化。</small>
 </details></section>
-<section class=wide><h2 id=title3>拾音器参数<button class=push id=reset>恢复默认</button></h2><div class=settings><div><div class=row>磁场强度 <output class=push id=gauss></output></div><br><input aria-label=磁场强度 id=mag type=range min=100 max=1100 step=10><div class=marks id=marks></div><div class=row>绕线圈数 <small id=per></small><output class=push id=count></output></div><br><input aria-label=绕线圈数 type=range id=turns min=3000 max=13000 step=100><small id=capacityNote aria-live=polite></small><form id=dcrForm hidden>
+<section class=wide><h2 id=title3>拾音器参数<button class=push id=reset>恢复默认</button></h2><div class=settings><div><div class=row>磁场强度 <output class=push id=gauss></output></div><br><input aria-label=磁场强度 id=mag type=range min=100 max=1100 step=10><div class=marks id=marks></div><div class=row>绕线圈数 <small id=per></small><output class=push id=count></output></div><br><input aria-label=绕线圈数 type=range id=turns min=3000 max=13000 step=1><small id=capacityNote aria-live=polite></small><form id=dcrForm>
  <div class=row><label for=temp>线圈温度 (°C)</label><input id=temp type=number min=0 max=80 step=0.1 required value=20></div>
- <div class=row><label for=targetR>目标串联电阻 (kΩ)</label><input id=targetR type=number inputmode=decimal min=0.0001 step=any required placeholder="如 8.93"><button>反推圈数</button></div>
+ <div class=row><label id=targetLabel for=targetR>目标串联电阻 (kΩ)</label><input id=targetR type=number inputmode=decimal min=0.0001 step=any required placeholder="如 8.93"><button>反推圈数</button></div>
  <small id=fitResult role=status></small>
 </form>
 <button id=highOutput hidden style="margin-top:8px;font-size:12px;color:var(--blue)">试用高输出示例 · A5 / AWG 44 / 约 16 kΩ</button></div><div id=fields></div></div><small>磁钢标记为示例位置，实际磁场随充磁与测量位置变化。电气数据与音色均为教学模拟。</small></section></main>
@@ -146,14 +146,27 @@ turns.oninput=()=>update({...p,n:+turns.value})
 $('highOutput').onclick=()=>update({...defaults(2),m:650,wire:2,n:closestTurns({...defaults(2),wire:2},16)})
 reset.onclick=()=>update(defaults(p.t))
 inside.onclick=()=>{openView=!openView;render()}
-// Teaching estimates for a standard humbucker bobbin. Finished wire
+// Teaching estimates for finished wire
 // diameter in micrometres, with AWG 42 enamel as the reference packing.
 function windingArea({wire,coat,scatter}){
  const diameter=[70,63,56][wire]+[0,5,1][coat]
  return (diameter/70)**2*(scatter?1.045:1)
 }
+// Illustrative dimensions in mm, not specifications of any named pickup.
+// aL is H per (1000 turns)^2, cTurn is the effective pF per turn.
+const bobbins=[
+ {coils:1,inner:119,height:11,width:5.8,aL:2.4/8.2**2,cTurn:100/8200},
+ {coils:1,inner:125,height:3.2,width:17.5,aL:3.6/8.1**2,cTurn:130/8100},
+ {coils:2,inner:129,height:6.35,width:5.9,aL:.176,cTurn:.0283},
+ {coils:1,inner:130,height:6.35,width:11.8,aL:6.3/10**2,cTurn:140/10000}
+]
+function radialPitch(config){
+ return .070**2*windingArea(config)/(bobbins[config.t].height*.8)
+}
 function capacity(config){
- return config.t===2 ? 100*Math.floor(61/windingArea(config)) : 13000
+ // Preserve the original dual-coil packing limit and rounding.
+ if(config.t===2)return 100*Math.floor(61/windingArea(config))
+ return Math.floor(bobbins[config.t].width/radialPitch(config))
 }
 function fit(config){
  return {...config,n:Math.min(config.n,capacity(config))}
@@ -162,14 +175,17 @@ function fit(config){
 function bareDiameter(wire){
  return .127*92**((36-(42+wire))/39)
 }
+function wireLength(config){
+ const {coils,inner}=bobbins[config.t]
+ const build=config.n*radialPitch(config)
+ // The parallel contour at mean radius build/2 adds π × build.
+ return coils*config.n*(inner+Math.PI*build)/1000
+}
 function seriesResistance(config){
- const {wire,n,temp=20}=config
+ const {wire,temp=20}=config
  const area=Math.PI*bareDiameter(wire)**2/4
  const rho=.017241*(1+.00393*(temp-20)) // Ω·mm²/m
- // Approximate bobbin: 129 mm inner perimeter, 6.35 mm tall, 80% packing.
- // A parallel contour at mean radius build/2 adds π × build to the perimeter.
- const build=n*.070**2*windingArea(config)/(6.35*.8)
- const metres=2*n*(129+Math.PI*build)/1000
+ const metres=wireLength(config)
  return rho*metres/area/1000
 }
 function closestTurns(config,target){
@@ -185,23 +201,17 @@ function closestTurns(config,target){
 function seriesModel(config){
  const {n,scatter,coat,wire}=config
  const r=seriesResistance(config)
- // Shared effective coefficients estimated from both series samples.
- // Do not infer magnetic coupling from DCR or the gauss slider.
- const l=.176*(n/1000)**2
- const c=.0283*n*(1-.12*scatter)*[1,.89,1.08][coat]*(1+.04*wire)
+ const {aL,cTurn}=bobbins[config.t]
+ const l=aL*(n/1000)**2
+ const c=cTurn*n*(1-.12*scatter)*[1,.89,1.08][coat]*(1+.04*wire)
  const resonance=extra=>1e6/(2*Math.PI*Math.sqrt(l*(c+extra)))
  return {r,l,c,q100:2*Math.PI*100*l/(1000*r),self:resonance(0),peak:resonance(470)}
 }
 function model(config){
- const {t,m,n,wire,coat,scatter}=fit(config)
+ const fitted=fit(config)
+ const {t,m,n,wire,scatter}=fitted
  const ratio=n/defaults(t).n
- let electrical
- if(t===2)electrical=seriesModel(fit(config))
- else{
-  const r=[5.9,7.8,null,8.2][t]*ratio*1.26**wire,l=[2.4,3.6,null,6.3][t]*ratio**2
-  const peak=Math.max(700,Math.min(9000,6900/Math.sqrt(l)*(1+.09*scatter+[0,.06,-.04][coat]-.04*wire)))
-  electrical={r,l,peak}
- }
+ const electrical=seriesModel(fitted)
  const q=Math.max(.7,[2.4,2,1.6,1.85][t]+scatter*.38-wire*.24-(ratio-1)*.5)
  const db=Math.max(-16,Math.min(10,[0,1,5,3][t]+12*Math.log10(ratio*m/650)))
  return {...electrical,q,db,bass:[-2,1,3,2][t],mid:[-2,-.5,3,4][t]}
@@ -248,16 +258,11 @@ function graph(){
  let [a,b]=curves.map(c=>Array.from(c,(y,i)=>[40+i*1.98,Math.max(5,Math.min(162,72-y*5))].join(',')))
  svg+=`<polygon points="${a.concat([...b].reverse()).join(' ')}" fill="${accent}24"/><polyline points="${a.join(' ')}" stroke="${ab?colors[0]:'#96a1b2'}" stroke-width="2" stroke-dasharray="6 4" fill="none"/><polyline points="${b.join(' ')}" stroke="${colors[1]}" stroke-width="3" fill="none"/>`
  chart.innerHTML=svg
- if(vs.some(v=>v.q100!=null)){
   const rows=[['直流电阻','r','kΩ',4],['电感','l','H',3],['串联 Q · 100 Hz','q100','',3],['估算电容','c','pF',1],['自谐振','self','kHz',3],['加 470 pF','peak','kHz',3]]
   stats.innerHTML=rows.map(([label,k,u,d])=>`<div>${label} ${u}${vs.map((v,i)=>{
-   const hb=v.q100!=null,available=hb||k==='r'||k==='l'
    const value=v[k]/(['self','peak'].includes(k)?1000:1)
-   return `<b style="display:block;font-size:17px;color:${ab?colors[i]:'inherit'}">${ab?'AB'[i]+' ':''}${available?value.toFixed(hb?d:1):'—'}</b>`
+   return `<b style="display:block;font-size:17px;color:${ab?colors[i]:'inherit'}">${ab?'AB'[i]+' ':''}${value.toFixed(d)}</b>`
   }).join('')}</div>`).join('')
-  return
- }
- stats.innerHTML=[['直流电阻','r','kΩ','反映铜线长度与粗细'],['电感','l','H','影响高频衰减的位置'],['谐振峰','peak','kHz','音色最突出的频段'],['Q 值','q','','越高，谐振峰越尖锐']].map(([label,k,u,d])=>`<div>${label}<br><b>${vs.map(z=>(z[k]/(k==='peak'?1000:1)).toFixed(1)).join(' / ')}</b>${u}<small>${d}</small></div>`).join('')
 }
 const poleLabels=['Flat 齐平磁柱','Staggered 错落磁柱']
 const poleDescriptions=[
@@ -348,22 +353,21 @@ $('dcrForm').onsubmit=e=>{
  const r=seriesResistance(p),delta=(r-target)*1000
  const outside=(n===3000&&delta>0)||(n===capacity(p)&&delta<0)
  $('fitResult').textContent=(outside?'目标超出当前绕线范围，已取边界。':'')+
-  `每线圈 ${n} 圈，估算 ${r.toFixed(4)} kΩ，偏差 ${delta>0?'+':''}${delta.toFixed(2)} Ω。仅供估算。`
+  `${p.t===2?'每线圈':'线圈'} ${n} 圈，估算 ${r.toFixed(4)} kΩ，偏差 ${delta>0?'+':''}${delta.toFixed(2)} Ω。仅供估算。`
 }
 function render(){
- $('dcrForm').hidden=p.t!==2
+ $('targetLabel').textContent=p.t===2?'目标串联电阻 (kΩ)':'目标直流电阻 (kΩ)'
  $('fitResult').textContent=''
  $('temp').value=p.temp??20
- turns.step=p.t===2?1:100
- const help=$('modelHelp')
- help.hidden=!(ab||[p]).some(config=>config.t===2)
- if(help.hidden)help.open=false
+ const bobbin=bobbins[p.t]
+ $('geometry').textContent=`${names[p.t]} 的教学假设为内周长 ${bobbin.inner} mm、绕线高度 ${bobbin.height} mm、可绕厚度约 ${bobbin.width} mm。规则绕线填充系数为 80%。`
+ for(const note of document.querySelectorAll('.hbOnly'))note.hidden=p.t!==2
  draw(p.t,openView);selectBtn(types,p.t);inside.classList.toggle('on',openView)
  turns.max=capacity(p)
  const maxR=model({...p,n:capacity(p)}).r
- $('capacityNote').textContent=p.t===2 ?
-  `每线圈估算上限 ${capacity(p)} 圈，串联约 ${maxR.toFixed(1)} kΩ。`+
-  (p.n===capacity(p)?'已达绕线容量。':'') : ''
+ $('capacityNote').textContent=
+  `铜线总长约 ${wireLength(p).toFixed(1)} m · ${p.t===2?'每线圈':''}上限约 ${capacity(p)} 圈（${maxR.toFixed(1)} kΩ）。`+
+  (p.n===capacity(p)?'已达绕线容量。':'')
  $('highOutput').hidden=p.t!==2
  mag.value=p.m;turns.value=p.n;gauss.value=p.m+' G';count.value=p.n.toLocaleString()+' 圈';per.textContent=p.t===2?'每个线圈':''
  for(let k in options)selectBtn($(k),p[k])
@@ -399,7 +403,7 @@ save.onclick=()=>{
 library.onclick=()=>{
  show('预设对比','<small>选择两个预设，同步切换试听</small><div id=list></div><button class=primary id=startAB>播放对比</button>')
  presets.forEach((z,i)=>{
- list.insertAdjacentHTML('beforeend',`<div class=row><input type=checkbox aria-label="选择预设 ${i+1}" ${i<2?'checked':''}><div style="flex:1;overflow-wrap:anywhere">${escapeText(z.name)}<small>${names[z.t]}${z.t===0?" · "+poleLabels[z.poles||0]:""} · ${z.m} G · ${z.n} 圈 · AWG ${42+z.wire}${z.t===2?' · '+(z.temp??20)+' °C':''}${z.n>capacity(z)?`（超出估算容量，试听时按 ${capacity(z)} 圈）`:""}</small></div><button>载入</button><button>删除</button></div>`)
+ list.insertAdjacentHTML('beforeend',`<div class=row><input type=checkbox aria-label="选择预设 ${i+1}" ${i<2?'checked':''}><div style="flex:1;overflow-wrap:anywhere">${escapeText(z.name)}<small>${names[z.t]}${z.t===0?" · "+poleLabels[z.poles||0]:""} · ${z.m} G · ${z.n} 圈 · AWG ${42+z.wire} · ${z.temp??20} °C${z.n>capacity(z)?`（超出估算容量，试听时按 ${capacity(z)} 圈）`:""}</small></div><button>载入</button><button>删除</button></div>`)
  let [load,del]=list.lastChild.querySelectorAll('button')
  load.onclick=()=>{update({...z});modal.close()}
  del.onclick=()=>{if(confirm('删除该预设？')){presets.splice(i,1);persist();library.click()}}
