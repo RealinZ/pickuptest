@@ -54,7 +54,8 @@
 <p><b>阻值怎么算？</b><br>ST、Jazzmaster 和 P90 按单个线圈计算，双线圈按两个相同线圈串联计算。按 R = ρ × 总线长 ÷ 铜芯截面积估算。裸线径由 AWG 换算，绝缘层和绕法影响绕组厚度与平均每圈线长。<span id=geometry></span>铜电阻每升高 1 °C 约增加 0.393%（以 20 °C 为基准）。磁场不改变铜线电阻。</p>
 <p>反推只在当前线径、绕法和温度下寻找最接近的整数圈数。显示四位小数便于核对，不代表实测精度，也不能确定原厂圈数。</p>
 <p class=hbOnly><b>为什么调不到 DiMarzio DP100 的实测值？</b><br>Super Distortion DP100 使用大尺寸陶瓷磁钢和双排可调内六角极柱。模型没有单独计算这些结构对磁路的影响，所以即使把电阻调到约 13.49 kΩ，电感也未必同时达到样品在 100 Hz 下测得的 6.48 H。</p>
-<p>各结构分别用经验系数估算电感和电容，未经实物逐款校准，100 Hz 串联 Q 近似取 2πfL/R。试听 EQ 参考加 470 pF 后的 LC 谐振频率，滤波器 Q 单独设置。温度通过电阻影响 100 Hz Q 值，未模拟温度对音色的影响。</p>
+<p><b>寄生电容怎么算？</b><br>按绕组厚度、平均每圈线长、铜芯与含漆外径的比例及绕线方式估算两端的等效电容。双线圈基准取自五组样品的近似拟合，单线圈沿用各自的经验基准。实际读数还受层间排布、引线、屏蔽和测量频率影响。外接的 470 pF 仅用于负载计算。</p>
+<p>100 Hz 串联 Q 近似取 2πfL/R。试听 EQ 参考加 470 pF 后的 LC 谐振频率，滤波器 Q 单独设置。温度通过电阻影响 100 Hz Q 值，未模拟温度对音色的影响。</p>
 </details></section>
 <section id=polePanel class=wide hidden>
 <details id=poleDetails>
@@ -148,17 +149,19 @@ reset.onclick=()=>update(defaults(p.t))
 inside.onclick=()=>{openView=!openView;render()}
 // Teaching estimates for finished wire
 // diameter in micrometres, with AWG 42 enamel as the reference packing.
-function windingArea({wire,coat,scatter}){
- const diameter=[70,63,56][wire]+[0,5,1][coat]
- return (diameter/70)**2*(scatter?1.045:1)
+function windingArea(config){
+ return (finishedMicrons(config)/70)**2*(config.scatter?1.045:1)
+}
+function finishedMicrons({wire,coat}){
+ return ([70,63,56][wire]+[0,5,1][coat])
 }
 // Illustrative dimensions in mm, not specifications of any named pickup.
-// aL is H per (1000 turns)^2, cTurn is the effective pF per turn.
+// aL is H per (1000 turns)^2, cRef is effective terminal capacitance (pF) at reference turns, AWG 42 plain enamel.
 const bobbins=[
- {coils:1,inner:119,height:11,width:5.8,aL:2.4/8.2**2,cTurn:100/8200},
- {coils:1,inner:125,height:3.2,width:17.5,aL:3.6/8.1**2,cTurn:130/8100},
- {coils:2,inner:129,height:6.35,width:5.9,aL:.176,cTurn:.0283},
- {coils:1,inner:130,height:6.35,width:11.8,aL:6.3/10**2,cTurn:140/10000}
+ {coils:1,inner:119,height:11,width:5.8,aL:2.4/8.2**2,cRef:100,refTurns:8200},
+ {coils:1,inner:125,height:3.2,width:17.5,aL:3.6/8.1**2,cRef:130,refTurns:8100},
+ {coils:2,inner:129,height:6.35,width:5.9,aL:.176,cRef:130,refTurns:5200},
+ {coils:1,inner:130,height:6.35,width:11.8,aL:6.3/10**2,cRef:140,refTurns:10000}
 ]
 function radialPitch(config){
  return .070**2*windingArea(config)/(bobbins[config.t].height*.8)
@@ -198,12 +201,31 @@ function closestTurns(config,target){
  }
  return Math.abs(resistance(lo)-target)<=Math.abs(resistance(hi)-target)?lo:hi
 }
+// Relative coupling proxy for finished round wires in contact. The acosh
+// term comes from parallel conductors in a uniform dielectric. A winding
+// also has air gaps and a nonuniform voltage distribution, so normalize
+// to a measured/assumed terminal capacitance, not a sum of wire pairs.
+function coupling(config){
+ const {inner}=bobbins[config.t]
+ const build=config.n*radialPitch(config)
+ const perimeter=inner+Math.PI*build
+ const spacing=finishedMicrons(config)/1000/bareDiameter(config.wire)
+ // Square-root scaling is empirical: additional layers contribute less
+ // than a linear sum. Scatter reduces consistent adjacent contact.
+ return perimeter*Math.sqrt(build)*(config.scatter ? .88 : 1)/Math.acosh(spacing)
+}
+const referenceCoupling=bobbins.map(({refTurns},t)=>
+ coupling({t,n:refTurns,wire:0,coat:0,scatter:0}))
+function parasiticCapacitance(config){
+ const {t}=config
+ return bobbins[t].cRef*coupling(config)/referenceCoupling[t]
+}
 function seriesModel(config){
- const {n,scatter,coat,wire}=config
+ const {n}=config
  const r=seriesResistance(config)
- const {aL,cTurn}=bobbins[config.t]
+ const {aL}=bobbins[config.t]
  const l=aL*(n/1000)**2
- const c=cTurn*n*(1-.12*scatter)*[1,.89,1.08][coat]*(1+.04*wire)
+ const c=parasiticCapacitance(config)
  const resonance=extra=>1e6/(2*Math.PI*Math.sqrt(l*(c+extra)))
  return {r,l,c,q100:2*Math.PI*100*l/(1000*r),self:resonance(0),peak:resonance(470)}
 }
