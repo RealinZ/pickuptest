@@ -7,10 +7,29 @@
 @media(max-width:1100px){.field:has(#coat){display:block}#coat{margin-top:7px}.wireHint{margin-left:0}}
 @media(max-width:390px){#coat button{font-size:12px;padding-inline:1px}}
 @media(max-width:350px){#coat{flex-direction:column}}
+#polePanel p{color:#465164;line-height:1.7;margin:10px 0}
+#poleChoices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#poleChoices button{min-width:0;text-align:left;padding:14px;display:flex;flex-direction:column}
+#poleChoices .on span:first-child:after{content:' ✓'}
+#poleChoices small,#polePanel>small{line-height:1.6;color:#596678}
+.profile{width:100%;text-align:center}
+.profile svg{width:100%;max-width:365px;margin:10px 0}
+#poleControls{margin-top:16px;flex-wrap:wrap}
+#setupChoices{max-width:365px;min-width:min(100%,240px)}
+#testPoles{width:175px}
+@media(max-width:620px){#poleChoices{grid-template-columns:1fr}#poleControls>*{width:100%;max-width:none}#polePanel p{font-size:13px}}
 </style>
 <header><div class=bar><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" fill="#2464ef" rx="10"/><path stroke="white" stroke-width="2.6" stroke-linecap="round" d="M7 16v4m5-9v14m6-19v24m6-18v12m5-9v6"/></svg><strong>pickuptest</strong><button class=push id=library>预设对比</button><button class=primary id=save>保存预设</button></div></header>
 <main><section><h2 id=title1>拾音器结构<button class=push id=inside>内部结构</button></h2><div id=scene><svg id=guitar viewBox="0 0 640 260"></svg><button id=zoom aria-label=放大></button></div><div id=types class=grid></div></section>
 <section><h2 id=title2>EQ 频响对比<small class=push>示意曲线 · dB / Hz</small></h2><div class=legend id=legend></div><svg id=chart viewBox="0 0 450 192"></svg><div id=stats></div></section>
+<section id=polePanel class=wide hidden>
+<h2>ST 磁柱高度 <small class=push>沿琴弦方向看 · 高度示意</small></h2>
+<p>20 世纪 50 年代的 Stratocaster 常配 7.25 英寸半径的指板，琴弦随指板排成弧形，中间几根弦离拾音器更远。当时常用缠弦 G，各弦的钢芯粗细和输出也不同。错落磁柱通过调整每根弦与磁柱的距离，让六根弦的音量更均衡。</p>
+<div id=poleChoices></div>
+<div class=row id=poleControls><div class=group id=setupChoices></div><button id=testPoles class=primary>试听 G 弦对比</button></div>
+<p id=setupNote aria-live=polite></p>
+<small>先听 Flat，再听 Staggered。合成单音仅示意相对音量，实际效果随弦高和弦径变化。磁柱选择随预设保存，三段混合录音和 EQ 不随柱高变化。</small>
+</section>
 <section class=wide><h2 id=title3>拾音器参数<button class=push id=reset>恢复默认</button></h2><div class=settings><div><div class=row>磁场强度 <output class=push id=gauss></output></div><br><input aria-label=磁场强度 id=mag type=range min=100 max=1100 step=10><div class=marks id=marks></div><div class=row>绕线圈数 <small id=per></small><output class=push id=count></output></div><br><input aria-label=绕线圈数 type=range id=turns min=3000 max=13000 step=100><small id=capacityNote aria-live=polite></small><button id=highOutput hidden style="margin-top:8px;font-size:12px;color:var(--blue)">试用高输出示例 · A5 / AWG 44 / 约 16 kΩ</button></div><div id=fields></div></div><small>磁钢标记为示例位置，实际磁场随充磁与测量位置变化。电气数据与音色均为教学模拟。</small></section></main>
 <footer><div class=bar><div id=songs class=group></div><button class=primary id=play aria-label=播放></button><div class=track><canvas id=wave></canvas></div><small id=time>0:00 / 0:12</small><button class="icon on" id=loop aria-label=循环></button><select id=amp aria-label=音箱><option>DI 直出</option><option>Clean 清音</option><option>Crunch 过载</option><option>High Gain 高增益</option></select><span class=optional id=speaker></span><input id=volume aria-label=音量 type=range value=70></div></footer>
 <dialog id=modal></dialog><audio id=audio loop></audio>
@@ -48,7 +67,7 @@ const $=id=>document.getElementById(id)
 const icon=(d,size=18,fill='none')=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`
 ;['M4 7h16v10H4z M7 11v2m3-2v2m4-2v2m3-2v2','M3 19V4m0 15h18M5 13q4-9 8-3t8-5','M3 7h5m4 0h9M3 17h10m4 0h4M8 5h4v4H8zM13 15h4v4h-4z','M4 4h16v16H4zM8 4v7h8V4M8 20v-5h8v5','M3 4h7v16H3zM14 4h7v16h-7z','M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6','M17 2l4 4-4 4M3 11V9q0-3 3-3h15M7 22l-4-4 4-4m14-1v2q0 3-3 3H3','M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14','M4 10a8 8 0 1 1 1 7M4 4v6h6'].forEach((d,i)=>$(['title1','title2','title3','save','library','zoom','loop','speaker','reset'][i]).insertAdjacentHTML('afterbegin',icon(d)))
 const names=['ST 单线圈','Jazzmaster 单线圈','标准双线圈','P90 肥皂盒']
-const defaults=t=>({t,m:[650,560,780,720][t],n:[8200,8100,5200,10000][t],wire:0,coat:t===0?1:0,scatter:0})
+const defaults=t=>({t,m:[650,560,780,720][t],n:[8200,8100,5200,10000][t],wire:0,coat:t===0?1:0,scatter:0,poles:0})
 let p=defaults(0),openView=false,song=0,ab=null,side=0,blind=false,match=true
 let saved;try{saved=JSON.parse(localStorage.labPresets||'null')}catch{}
 let presets=saved||names.map((name,t)=>({...defaults(t),name}))
@@ -144,6 +163,81 @@ function graph(){
  chart.innerHTML=svg
  stats.innerHTML=[['直流电阻','r','kΩ','反映铜线长度与粗细'],['电感','l','H','影响高频衰减的位置'],['谐振峰','peak','kHz','音色最突出的频段'],['Q 值','q','','越高，谐振峰越尖锐']].map(([label,k,u,d])=>`<div>${label}<br><b>${vs.map(z=>(z[k]/(k==='peak'?1000:1)).toFixed(1)).join(' / ')}</b>${u}<small>${d}</small></div>`).join('')
 }
+const poleLabels=['Flat 齐平磁柱','Staggered 错落磁柱']
+const poleDescriptions=[
+ '六根磁柱等高。指板较平、使用裸 G 弦，或觉得 G 弦太响时，可先试 Flat。',
+ '复古布局通常抬高 D、G 弦下的磁柱，降低 B 弦下的磁柱。适合弦面弧度大、使用缠弦 G 的复古配置。'
+]
+let vintageSetup=false
+function poleDiagram(stagger){
+ const heights=stagger?[14,16,23,22,6,12]:[14,14,14,14,14,14]
+ return `<svg viewBox="0 0 324 92" aria-hidden="true">
+ <rect x="3" y="54" width="318" height="13" rx="5" fill="url(#ivory)" stroke="#bcb7ae"/>
+ ${heights.map((h,i)=>{
+  const x=32+i*52,top=54-h,y=10+(vintageSetup?1.9:.58)*(i-2.5)**2
+  return `<g transform="translate(${x} 0)">
+   <circle cy="${y}" r="${5-i*.62}" fill="${i===3?'#2464ef':'#626d7d'}"/>
+   <path d="M0 ${y+6}V${top}" stroke="#92a5c1" stroke-dasharray="2 2"/>
+   <rect x="-13" y="${top}" width="26" height="${h}" fill="url(#metal)" stroke="#757575"/>
+   <ellipse cy="${top}" rx="13" ry="3" fill="#dce0e4" stroke="#868b91"/>
+   <text y="85" text-anchor="middle" fill="${i===3?'#2464ef':'#535e70'}" font-size="12">${['低 E','A','D','G','B','高 E'][i]}</text></g>`
+ }).join('')}</svg>`
+}
+function drawPoles(){
+ stopPoleTest()
+ $('polePanel').hidden=p.t!==0||blind
+ if(p.t!==0||blind)return
+ selectBtn($('poleChoices'),p.poles||0)
+ Array.from($('poleChoices').children).forEach((button,i)=>{
+  button.setAttribute('aria-pressed',String(i===(p.poles||0)))
+  button.querySelector('.profile').innerHTML=poleDiagram(i)
+ })
+ selectBtn($('setupChoices'),vintageSetup?1:0)
+ $('setupNote').textContent=vintageSetup?'弦面弧度大，缠弦 G 的钢芯较细。抬高 G 磁柱可补偿偏弱的输出。':'弦面较平，裸 G 弦本身输出较强。复古错落磁柱可能让它在和弦里过于突出。'
+}
+buttons($('poleChoices'),poleLabels.map((name,i)=>`<span>${name}</span><span class="profile"></span><small>${poleDescriptions[i]}</small>`),i=>update({...p,poles:i}))
+buttons($('setupChoices'),['现代 · 裸 G 弦','复古 · 缠弦 G'],i=>{vintageSetup=!!i;drawPoles()})
+// Repeat the same isolated G3 test tone. Relative levels illustrate the
+// distance and core effects, independent of the mixed guitar recordings.
+let poleTest
+function stopPoleTest(){
+ if(!poleTest)return
+ poleTest.disconnect()
+ poleTest=null
+ $('testPoles').textContent='试听 G 弦对比'
+}
+$('testPoles').onclick=async()=>{
+ if(poleTest){stopPoleTest();return}
+ audio.pause()
+ const bus=ctx.createGain()
+ poleTest=bus
+ bus.connect(master)
+ await ctx.resume()
+ if(poleTest!==bus)return
+ const start=ctx.currentTime+.02
+ const levels=vintageSetup?[.45,.8]:[.8,1.22]
+ for(let i=0;i<2;i++){
+  const t=start+i*1.35
+  const env=ctx.createGain()
+  env.connect(bus)
+  env.gain.setValueAtTime(0,t)
+  env.gain.linearRampToValueAtTime(.18*levels[i],t+.006)
+  env.gain.exponentialRampToValueAtTime(.0001,t+1.24)
+  const osc=ctx.createOscillator()
+  osc.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(7),new Float32Array([0,1,.53,.24,.09,.07,.04])))
+  osc.frequency.value=196
+  osc.connect(env);osc.start(t);osc.stop(t+1.25)
+  if(i===1)osc.onended=()=>{if(poleTest===bus)stopPoleTest()}
+ }
+ function label(){
+  if(poleTest!==bus)return
+  $('testPoles').textContent='停止 · '+(ctx.currentTime<start+1.35?'Flat':'Staggered')
+  requestAnimationFrame(label)
+ }
+ label()
+}
+audio.addEventListener('play',stopPoleTest)
+
 function update(value){p=fit(value);ab=null;blind=false;side=0;render()}
 function render(){
  draw(p.t,openView);selectBtn(types,p.t);inside.classList.toggle('on',openView)
@@ -159,7 +253,7 @@ function render(){
  const diameter=0.127*92**((36-gauge)/39)
  $('wireNote').textContent=`裸铜直径约 ${diameter.toFixed(3)} mm。${wireExamples[p.wire]}`
  $('coatNote').textContent=coatingHistory[p.coat]
- graph();comparison()
+ graph();comparison();drawPoles()
 }
 document.querySelector('main').insertAdjacentHTML('afterbegin','<section id=compare class="row wide"></section>')
 function comparison(){
@@ -182,13 +276,13 @@ zoom.onclick=()=>show(names[p.t],`<svg viewBox="205 0 230 260" width="100%" styl
 function persist(){try{localStorage.labPresets=JSON.stringify(presets)}catch{alert('浏览器限制了本地存储，预设仅在本次打开期间有效。')}}
 save.onclick=()=>{
  show('保存预设','<form><input type=text maxlength=22 required id=pname><p><button class=primary>保存到预设列表</button></p></form>')
- pname.value=names[p.t]+' '+p.n+' 圈';pname.select()
+ pname.value=names[p.t]+(p.t===0?' '+poleLabels[p.poles||0]:'')+' '+p.n+' 圈';pname.select()
  modal.querySelector('form').onsubmit=e=>{e.preventDefault();if(!pname.value.trim())return;presets.unshift({...p,name:pname.value.trim()});persist();library.click()}
 }
 library.onclick=()=>{
  show('预设对比','<small>选择两个预设，同步切换试听</small><div id=list></div><button class=primary id=startAB>播放对比</button>')
  presets.forEach((z,i)=>{
- list.insertAdjacentHTML('beforeend',`<div class=row><input type=checkbox aria-label="选择预设 ${i+1}" ${i<2?'checked':''}><div style="flex:1;overflow-wrap:anywhere">${escapeText(z.name)}<small>${names[z.t]} · ${z.m} G · ${z.n} 圈 · AWG ${42+z.wire}${z.n>capacity(z)?`（超出估算容量，试听时按 ${capacity(z)} 圈）`:""}</small></div><button>载入</button><button>删除</button></div>`)
+ list.insertAdjacentHTML('beforeend',`<div class=row><input type=checkbox aria-label="选择预设 ${i+1}" ${i<2?'checked':''}><div style="flex:1;overflow-wrap:anywhere">${escapeText(z.name)}<small>${names[z.t]}${z.t===0?" · "+poleLabels[z.poles||0]:""} · ${z.m} G · ${z.n} 圈 · AWG ${42+z.wire}${z.n>capacity(z)?`（超出估算容量，试听时按 ${capacity(z)} 圈）`:""}</small></div><button>载入</button><button>删除</button></div>`)
  let [load,del]=list.lastChild.querySelectorAll('button')
  load.onclick=()=>{update({...z});modal.close()}
  del.onclick=()=>{if(confirm('删除该预设？')){presets.splice(i,1);persist();library.click()}}
