@@ -33,10 +33,23 @@
 .comparing #time,.comparing #speaker,.comparing #gain,.comparing #amp{color:var(--active)}
 .legend.ab span:first-child{color:var(--side0)}
 .legend.ab span:nth-child(2){color:var(--side1)}
+#modelHelp{font-size:13px;line-height:1.7;color:#465164;margin-top:8px}
+#modelHelp summary{display:flex;align-items:center;gap:7px;cursor:pointer;list-style:none;min-height:44px;color:var(--blue);font-weight:500}
+#modelHelp summary::-webkit-details-marker{display:none}
+#modelHelp summary span{border:1.5px solid;border-radius:50%;width:19px;line-height:16px;text-align:center;font-weight:700;flex:none}
+#modelHelp[open] summary span{background:var(--blue);border-color:var(--blue);color:white}
+#modelHelp p{margin:8px 0 12px}
 </style>
 <header><div class=bar><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" fill="#2464ef" rx="10"/><path stroke="white" stroke-width="2.6" stroke-linecap="round" d="M7 16v4m5-9v14m6-19v24m6-18v12m5-9v6"/></svg><strong>pickuptest</strong><button class=push id=library>预设对比</button><button class=primary id=save>保存预设</button></div></header>
 <main><section><h2 id=title1>拾音器结构<button class=push id=inside>内部结构</button></h2><div id=scene><svg id=guitar viewBox="0 0 640 260"></svg><button id=zoom aria-label=放大></button></div><div id=types class=grid></div></section>
-<section><h2 id=title2>EQ 频响对比<small class=push>示意曲线 · dB / Hz</small></h2><div class=legend id=legend></div><svg id=chart viewBox="0 0 450 192"></svg><div id=stats></div></section>
+<section><h2 id=title2>EQ 频响对比<small class=push>示意曲线 · dB / Hz</small></h2><div class=legend id=legend></div><svg id=chart viewBox="0 0 450 192"></svg><div id=stats></div>
+<details id=modelHelp hidden>
+<summary><span aria-hidden="true">?</span>为什么模拟值和实测值会有差异？</summary>
+<p><b>“标准双线圈”指哪一类？</b><br>图示采用传统 PAF 风格结构。两个线圈串联，一排固定钢柱、一排可调螺丝，底部共用一块条形磁钢。Gibson ’57 Classic 和 Seymour Duncan ’59 Model（SH-1）都属于这类结构。模型未按这两款产品的实测数据校准。</p>
+<p><b>数值怎么算？</b><br>以 AWG 42、Plain Enamel、规则绕线、每线圈 5,200 圈为基准，串联总电阻约 8.4 kΩ，电感约 5.4 H。电阻随线径和估算线长变化，电感按圈数比例的平方估算。磁场滑块只影响模拟输出电平。</p>
+<p><b>为什么调不到 DiMarzio DP100 的实测值？</b><br>Super Distortion DP100 使用大尺寸陶瓷磁钢和双排可调内六角极柱。模型没有单独计算这些结构对磁路的影响，所以即使把电阻调到约 13.49 kΩ，电感也未必同时达到样品在 100 Hz 下测得的 6.48 H。</p>
+<p>这里的 Q 值和谐振峰用于塑造 EQ 曲线，不能直接与电感表在 100 Hz 下测得的 Q 值或线圈的自谐振频率比较。</p>
+</details></section>
 <section id=polePanel class=wide hidden>
 <details id=poleDetails>
 <summary>为什么ST有的磁柱是高低错落的？</summary>
@@ -265,6 +278,9 @@ $('poleDetails').ontoggle=()=>{if(!$('poleDetails').open)stopPoleTest()}
 
 function update(value){p=fit(value);ab=null;blind=false;side=0;render()}
 function render(){
+ const help=$('modelHelp')
+ help.hidden=!(ab||[p]).some(config=>config.t===2)
+ if(help.hidden)help.open=false
  draw(p.t,openView);selectBtn(types,p.t);inside.classList.toggle('on',openView)
  turns.max=capacity(p)
  const maxR=model({...p,n:capacity(p)}).r
