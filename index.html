@@ -159,9 +159,9 @@ function finishedMicrons({wire,coat}){
 // aL is H per (1000 turns)^2, cRef is effective terminal capacitance (pF) at reference turns, AWG 42 plain enamel.
 const bobbins=[
  {coils:1,inner:119,height:11,width:5.8,aL:2.4/8.2**2,cRef:100,refTurns:8200},
- {coils:1,inner:125,height:3.2,width:17.5,aL:3.6/8.1**2,cRef:130,refTurns:8100},
+ {coils:1,inner:125,height:3.2,width:17.5,aL:4.032/8.1**2,cRef:130,refTurns:8100},
  {coils:2,inner:129,height:6.35,width:5.9,aL:.176,cRef:130,refTurns:5200},
- {coils:1,inner:130,height:6.35,width:11.8,aL:6.3/10**2,cRef:140,refTurns:10000}
+ {coils:1,inner:130,height:6.35,width:11.8,aL:8.001/10**2,cRef:140,refTurns:10000}
 ]
 function radialPitch(config){
  return .070**2*windingArea(config)/(bobbins[config.t].height*.8)
